@@ -1,0 +1,23 @@
+data_path: "data/Assessment 2 - MMM Weekly.csv"
+date_col: "week"
+target_col: "revenue"
+
+google_col: "google_spend"
+social_cols: ["facebook_spend", "tiktok_spend", "snapchat_spend", "instagram_spend"]
+
+direct_levers: ["emails_send", "sms_send"]
+price_col: "average_price"
+promo_col: "promotions"
+followers_col: "social_followers"
+
+lags: [1,2,3,4]
+rolling_windows: [4,8]
+test_size_weeks: 12
+n_splits: 3
+random_state: 42
+
+model_params:
+  xgb:
+    n_estimators: 1000
+    learning_rate: 0.05
+    max_depth: 6
