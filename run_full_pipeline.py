@@ -1,4 +1,3 @@
-# run_full_pipeline.py
 import subprocess
 import sys
 

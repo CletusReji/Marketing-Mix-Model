@@ -1,4 +1,3 @@
-# run_diagnostics.py
 import os
 import yaml
 import pandas as pd
@@ -10,7 +9,7 @@ import shap
 from src.metrics import evaluate_regression
 from src.preprocess import add_time_features, fill_basic
 
-sns.set(style="whitegrid", rc={"figure.dpi": 150})
+sns.set_theme(style="whitegrid", rc={"figure.dpi": 150})
 
 ARTIFACTS = "artifacts"
 PLOTS = os.path.join(ARTIFACTS, "plots")
@@ -65,21 +64,18 @@ def shap_explain(stage2_model_path, df, feature_cols, sample_frac=0.5):
     model = joblib.load(stage2_model_path)
     model.set_params(device='cuda')
     X = df[feature_cols].copy()
-    # sample to speed up SHAP if dataset is large
     if sample_frac < 1.0:
         Xs = X.sample(frac=sample_frac, random_state=42)
     else:
         Xs = X
-    explainer = shap.Explainer(model.predict, Xs)  # model-agnostic; uses KernelExplainer for blackbox if needed
+    explainer = shap.Explainer(model.predict, Xs)
     shap_values = explainer(Xs)
-    # summary plot
     plt.figure(figsize=(8,6))
     shap.plots.bar(shap_values, show=False)
     fpath = os.path.join(PLOTS, "shap_summary_bar.png")
     plt.savefig(fpath, bbox_inches='tight')
     plt.close()
     print("Saved:", fpath)
-    # dependence for top features (top 4)
     mean_abs = np.abs(shap_values.values).mean(axis=0)
     top_idx = np.argsort(mean_abs)[-4:][::-1]
     top_features = [Xs.columns[i] for i in top_idx]
@@ -109,13 +105,10 @@ def run_all():
     df = fill_basic(df)
     df = add_time_features(df, date_col=cfg.get("date_col","week"))
     date_col = cfg.get("date_col","week")
-    # plots
     plot_actual_vs_pred(df, date_col, target_col=cfg.get("target_col","revenue"))
     plot_residuals_over_time(df, date_col, target_col=cfg.get("target_col","revenue"))
     plot_residual_histogram(df)
-    # CV summaries
     cv_summary(cfg)
-    # SHAP explainability
     feat_cols = ["google_hat"] + cfg.get("direct_levers", []) + [cfg.get("price_col"), cfg.get("promo_col"), cfg.get("followers_col"), "week_sin", "week_cos", "trend"]
     shap_model_path = os.path.join(ARTIFACTS, "stage2_revenue.joblib")
     if os.path.exists(shap_model_path):

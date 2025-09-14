@@ -1,4 +1,3 @@
-# src/preprocess.py
 import numpy as np
 import pandas as pd
 
@@ -14,7 +13,6 @@ def basic_checks(df):
 def fill_basic(df, fill_method='ffill'):
     """Forward-fill then backfill, then replace remaining NaN with 0."""
     df = df.copy()
-    # use .ffill() and .bfill() to avoid FutureWarning
     df = df.ffill().bfill().fillna(0)
     return df
 
@@ -52,7 +50,6 @@ def detect_zero_spend_runs(df, spend_cols=None, min_run_length=4):
                 if length >= min_run_length:
                     runs[c].append((start, i-1, length))
                 start = None
-        # handle tail-run
         if start is not None:
             length = len(is_zero) - start
             if length >= min_run_length:

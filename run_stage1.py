@@ -1,4 +1,3 @@
-# run_stage1.py
 import yaml
 from pathlib import Path
 import pandas as pd
@@ -17,15 +16,12 @@ def main():
     df = load_csv(cfg["data_path"], date_col=cfg.get("date_col","week_start"))
     basic_checks(df)
     df = fill_basic(df)
-    # choose social cols from config
     social = cfg["social_cols"]
     google = cfg["google_col"]
-    # create lags for social cols and google
     df = create_lags(df, social + [google], lags=cfg.get("lags",[1,2,3]))
     df = rolling_averages(df, social + [google], windows=cfg.get("rolling_windows",[4]))
     df = add_time_features(df, date_col=cfg.get("date_col","week_start"))
     df = df.dropna().reset_index(drop=True)
-    # Stage1 features: social lags + rolling averages + time features
     feat_cols = []
     for s in social:
         feat_cols += [c for c in df.columns if c.startswith(s+"_lag") or c.startswith(s+"_ma")]
@@ -33,10 +29,8 @@ def main():
     X = df[feat_cols]
     y = df[google]
     n = len(df)
-    # simple expanding CV and train final model on all data
     params = cfg.get("model_params", {}).get("xgb", {})
     model = train_stage1(X, y, params=params)
-    # save model and predictions
     save_model(model, "artifacts/stage1_google.joblib")
     df["google_hat"] = model.predict(X)
     df.to_csv("artifacts/stage1_predictions.csv", index=False)

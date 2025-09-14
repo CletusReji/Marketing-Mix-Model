@@ -1,13 +1,6 @@
-# src/utils_cv.py
 import numpy as np
 
 def expanding_time_splits(n_samples, n_splits=3, test_size=12, gap=0):
-    """
-    Yields (train_idx, test_idx) pairs for expanding window CV.
-    n_samples: total time points (weeks)
-    test_size: number of weeks in each test fold
-    gap: optional gap (in weeks) between train and test to avoid leakage
-    """
     if n_splits < 1:
         raise ValueError("n_splits must be >=1")
     step = (n_samples - test_size) // n_splits

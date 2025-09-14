@@ -1,10 +1,7 @@
-# src/models/stage1_google.py
 from xgboost import XGBRegressor
 
 def build_xgb_model(params=None):
-    """Build XGBRegressor with GPU if available."""
     params = params or {}
-    # Prefer GPU if possible
     gpu_params = params.copy()
     gpu_params.update({"tree_method": "hist", "device": "cuda"})
     try:
@@ -16,7 +13,6 @@ def build_xgb_model(params=None):
         return XGBRegressor(**cpu_params)
 
 def train_stage1(X_train, y_train, X_val=None, y_val=None, params=None):
-    """Train Stage1 Google spend model (social → Google)."""
     params = params or {}
     model = build_xgb_model(params)
 
